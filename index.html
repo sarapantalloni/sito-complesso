@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Word Sketch</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <style>
+      body {
+        margin: 0;
+        font-family: sans-serif;
+        background: #111;
+        color: white;
+      }
+
+      #controls {
+        padding: 10px;
+      }
+
+      input {
+        padding: 8px;
+        font-size: 16px;
+        width: 250px;
+      }
+
+      canvas {
+        display: block;
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="controls">
+      <input id="wordInput" type="text" placeholder="Scrivi una parola..." />
+    </div>
+
+    <script>
+      let circles = [];
+      let input;
+      let diameter = 50;
+      let speed = 2;
+      let fontFamily = "Arial";
+
+      function setup() {
+        let canvas = createCanvas(window.innerWidth * 0.9, 500);
+        canvas.parent(document.body);
+
+        input = document.getElementById("wordInput");
+
+        input.addEventListener("input", updateWord);
+
+        textAlign(CENTER, CENTER);
+        textSize(20);
+      }
+
+      function windowResized() {
+        resizeCanvas(window.innerWidth * 0.9, 500);
+      }
+
+      function updateWord() {
+        let word = input.value;
+
+        circles = [];
+
+        let filtered = word.replace(/\s/g, ""); // rimuove spazi
+
+        for (let i = 0; i < filtered.length; i++) {
+          circles.push(new LetterCircle(filtered[i], i));
+        }
+      }
+
+      function draw() {
+        background(20);
+
+        // aggiorna e disegna linee
+        stroke(255);
+        strokeWeight(diameter);
+
+        for (let i = 0; i < circles.length - 1; i++) {
+          let a = circles[i];
+          let b = circles[i + 1];
+          line(a.x, a.y, b.x, b.y);
+        }
+
+        // aggiorna cerchi
+        for (let c of circles) {
+          c.update();
+          c.display();
+        }
+      }
+
+      // =========================
+      // CLASSE
+      // =========================
+      class LetterCircle {
+        constructor(letter, index) {
+          this.letter = letter;
+
+          this.x = random(diameter, width - diameter);
+          this.y = random(diameter, height - diameter);
+
+          let angle = random(TWO_PI);
+          this.vx = cos(angle) * speed;
+          this.vy = sin(angle) * speed;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+
+          // rimbalzo orizzontale
+          if (this.x < diameter / 2 || this.x > width - diameter / 2) {
+            this.vx *= -1;
+          }
+
+          // rimbalzo verticale
+          if (this.y < diameter / 2 || this.y > height - diameter / 2) {
+            this.vy *= -1;
+          }
+        }
+
+        display() {
+          noStroke();
+          fill(200);
+
+          circle(this.x, this.y, diameter);
+
+          fill(0);
+          textFont(fontFamily);
+          text(this.letter, this.x, this.y);
+        }
+      }
+    </script>
+  </body>
+</html>
